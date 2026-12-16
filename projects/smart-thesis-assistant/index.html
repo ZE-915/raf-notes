@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能毕业论文辅助系统 · 前端原型</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1f2a37; --muted:#6b7a8d; --line:#e5eaf1;
+    --brand:#2f6fed; --brand-dark:#1f56c9; --brand-soft:#eaf1fe;
+    --teal:#0e9f8a; --teal-soft:#e6f6f3; --amber:#e8930c; --red:#e05252;
+    --radius:14px; --shadow:0 6px 24px rgba(31,42,55,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
+  .hidden{display:none!important}
+
+  /* ---------- 通用组件 ---------- */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;font-size:14px;transition:.15s;border:1px solid transparent}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-dark)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:#c9d6ea;color:var(--brand)}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-teal:hover{background:#0b8571}
+  .btn-danger-ghost{background:#fff;border-color:#f3d2d2;color:var(--red)}
+  .btn-danger-ghost:hover{background:#fdf0f0}
+  .btn-sm{padding:5px 11px;font-size:13px;border-radius:7px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none;transition:.15s}
+  .input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .field{margin-bottom:16px}
+  .field label{display:block;margin-bottom:6px;color:var(--muted);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--brand-soft);color:var(--brand-dark)}
+  .tag-teal{background:var(--teal-soft);color:#0b7a68}
+
+  /* ---------- 登录 / 注册 ---------- */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;background:#edf2ef}
+  .auth-shell{width:850px;height:500px;max-width:100%;background:#fff;display:grid;grid-template-columns:350px 1fr;box-shadow:0 12px 40px rgba(18,63,58,.10)}
+  .auth-side{background:#123f3a;color:#e8f2ef;padding:38px 36px;display:flex;flex-direction:column}
+  .auth-side .kicker{font-size:13px;letter-spacing:3px;color:#9fc6bc;margin-bottom:20px}
+  .auth-side h1{font-size:28px;line-height:1.45;font-weight:700;letter-spacing:1px}
+  .auth-side .lead{margin-top:18px;color:#c4dcd4;line-height:1.9;font-size:14px}
+  .auth-points{margin-top:auto;border-top:1px solid rgba(255,255,255,.16)}
+  .auth-points li{list-style:none;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:13.5px;color:#d7e8e2;display:flex;gap:10px}
+  .auth-points li b{color:#fff;font-weight:600}
+  .auth-main{padding:38px 48px 30px;overflow:auto}
+  .auth-tabs{display:flex;gap:34px;border-bottom:1px solid var(--line);margin-bottom:26px}
+  .auth-tabs button{padding:0 2px 13px;font-size:16px;color:var(--ink);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .auth-tabs button.active{color:#0b7a68;border-bottom-color:#0b7a68;font-weight:600}
+  .auth-main h2{font-size:28px;margin-bottom:8px}
+  .auth-sub{color:var(--muted);margin-bottom:22px;font-size:13.5px}
+  .auth-field{margin-bottom:18px}
+  .auth-field label{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+  .auth-input{width:100%;border:none;border-bottom:1px solid #d8dee6;padding:10px 2px;outline:none;background:transparent;font-size:15px;border-radius:0}
+  .auth-input:focus{border-bottom-color:#0b7a68}
+  .auth-main .btn-primary{width:100%;justify-content:center;padding:12px;font-size:15px;background:#0b7a68;border-radius:8px;margin-top:6px}
+  .auth-main .btn-primary:hover{background:#096354}
+  .demo-tip{margin-top:20px;color:#9aa7b5;font-size:12.5px;text-align:center}
+
+  /* ---------- 后台布局 ---------- */
+  .layout{display:flex;min-height:100vh}
+  .sidebar{width:232px;flex-shrink:0;background:#16233a;color:#c6d3e8;display:flex;flex-direction:column;padding:20px 14px}
+  .sidebar .logo{display:flex;align-items:center;gap:10px;padding:2px 4px 20px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:16px}
+  .logo-mark{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+  .sidebar .logo h1{color:#fff;font-size:15px;white-space:nowrap}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#c6d3e8;font-size:14px;margin-bottom:4px;width:100%;text-align:left;transition:.15s}
+  .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav-item.active{background:var(--brand);color:#fff}
+  .sidebar-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid rgba(255,255,255,.09);font-size:12.5px;color:#8fa3c0;line-height:1.7}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 26px;gap:14px}
+  .topbar .crumb{font-size:15px;font-weight:600}
+  .topbar .spacer{flex:1}
+  .user-chip{display:flex;align-items:center;gap:9px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+  .content{padding:24px 26px 40px;max-width:1180px;width:100%;margin:0 auto}
+  .page-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .page-head h2{font-size:19px}
+  .page-head .spacer{flex:1}
+  .search{width:260px}
+
+  /* ---------- 统计卡 / 表格 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+  .stat{padding:18px 20px}
+  .stat .num{font-size:26px;font-weight:700;margin-top:4px}
+  .stat .lbl{color:var(--muted);font-size:13px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;color:var(--muted);font-weight:500;font-size:13px;padding:13px 16px;border-bottom:1px solid var(--line);background:#fafcfe}
+  td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr{transition:.12s}
+  tbody tr:hover{background:#f8fbff}
+  .proj-title{font-weight:600;cursor:pointer}
+  .proj-title:hover{color:var(--brand)}
+  .proj-topic{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .row-actions{display:flex;gap:7px;white-space:nowrap}
+  .pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:14px 16px;color:var(--muted);font-size:13px}
+  .pager button{padding:4px 11px;border:1px solid var(--line);border-radius:7px;background:#fff}
+  .pager button.cur{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .empty{padding:46px;text-align:center;color:var(--muted)}
+
+  /* ---------- 详情页 ---------- */
+  .detail-grid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+  .panel{padding:20px 22px}
+  .panel h3{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .meta .lbl{color:var(--muted);font-size:12.5px;margin-bottom:4px}
+  .meta .val{font-weight:600}
+  .editor-tools{display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap}
+  .save-state{font-size:12.5px;color:var(--muted)}
+  .save-state.ok{color:var(--teal)}
+  .save-state.saving{color:var(--amber)}
+  #draftEditor{width:100%;min-height:430px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:16px 18px;line-height:1.9;font-size:15px;outline:none;background:#fffdf7}
+  #draftEditor:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .editor-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;margin-top:9px}
+  .outline-box{background:#f8fbff;border:1px solid var(--line);border-radius:11px;padding:15px 17px;line-height:1.95;white-space:pre-wrap;font-size:13.5px;max-height:460px;overflow:auto}
+  .outline-empty{color:var(--muted);text-align:center;padding:34px 10px;line-height:1.8}
+
+  /* ---------- 弹窗 / 抽屉 / 提示 ---------- */
+  .mask{position:fixed;inset:0;background:rgba(22,35,58,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal{width:520px;max-width:100%;max-height:90vh;overflow:auto;padding:24px 26px}
+  .modal.wide{width:720px}
+  .modal h3{font-size:16px;margin-bottom:18px}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .compare .box{border:1px solid var(--line);border-radius:11px;padding:14px 16px;line-height:1.85;white-space:pre-wrap;max-height:300px;overflow:auto}
+  .compare .box.new{background:var(--teal-soft);border-color:#bfe8df}
+  .compare .cap{font-size:12.5px;color:var(--muted);margin-bottom:7px}
+  .drawer-mask{position:fixed;inset:0;background:rgba(22,35,58,.4);z-index:90}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:400px;max-width:92vw;background:#fff;z-index:91;box-shadow:-8px 0 30px rgba(0,0,0,.12);display:flex;flex-direction:column}
+  .drawer-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+  .drawer-head h3{font-size:15px;flex:1}
+  .drawer-body{flex:1;overflow:auto;padding:14px 18px}
+  .ver-item{border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:11px}
+  .ver-item.current{border-color:#bcd2fa;background:#f5f9ff}
+  .ver-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .ver-top b{font-size:13.5px}
+  .ver-top time{color:var(--muted);font-size:12px;margin-left:auto}
+  .ver-abs{color:var(--muted);font-size:12.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ver-actions{display:flex;gap:7px;margin-top:10px}
+  .toast{position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-16px);background:#16233a;color:#fff;
+    padding:11px 20px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:120;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 详情页：整页固定，只有编辑区和大纲区内部滚动 */
+  body.detail-mode{height:100vh;overflow:hidden}
+  body.detail-mode .layout{height:100vh}
+  body.detail-mode .main{min-height:0}
+  body.detail-mode #page-detail{height:calc(100vh - 58px);display:flex;flex-direction:column;padding:16px 26px 18px;overflow:hidden}
+  body.detail-mode #page-detail .page-head{margin-bottom:12px}
+  body.detail-mode #page-detail>.card{margin-bottom:14px!important;padding:14px 22px}
+  body.detail-mode .meta-grid{margin-bottom:0}
+  body.detail-mode .detail-grid{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .editor-panel,.outline-panel{display:flex;flex-direction:column;min-height:0;height:100%}
+  .outline-panel .outline-box{flex:1;min-height:0;max-height:none;overflow:auto}
+  .editor-panel.fullscreen{position:fixed;inset:0;z-index:80;border-radius:0;padding:20px 28px;background:#fff}
+  .fullscreen-hint{display:none;color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .editor-panel.fullscreen .fullscreen-hint{display:inline}
+  .fullscreen-hint kbd{font-family:inherit;background:#eef2f7;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
+  .format-bar{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .format-bar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+  .segmented{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .segmented button{padding:5px 13px;font-size:13px;background:#fff;color:var(--muted)}
+  .segmented button.active{background:var(--brand);color:#fff}
+  .editor-wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fffdf7}
+  .editor-wrap.mode-split{grid-template-columns:1fr 1fr}
+  .editor-wrap.mode-preview{grid-template-columns:1fr}
+  .editor-wrap.mode-preview #draftEditor{display:none}
+  .editor-wrap.mode-edit .md-preview{display:none}
+  #draftEditor{border:none;border-radius:0;min-height:0;height:100%;resize:none;overflow:auto;font-family:Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:14.5px}
+  #draftEditor:focus{box-shadow:none}
+  .md-preview{overflow:auto;padding:18px 22px;line-height:1.9;font-size:15px;background:#fff;border-left:1px solid var(--line)}
+  .editor-wrap.mode-preview .md-preview{border-left:none}
+  .md-preview h1{font-size:23px;margin:14px 0 12px;line-height:1.4}
+  .md-preview h2{font-size:19px;margin:18px 0 10px}
+  .md-preview h3{font-size:16px;margin:16px 0 8px}
+  .md-preview p{margin:0 0 12px;text-indent:2em}
+  .md-preview ul,.md-preview ol{margin:0 0 12px 1.6em}
+  .md-preview table{border-collapse:collapse;margin:12px auto;width:auto}
+  .md-preview th,.md-preview td{border:1px solid #cfd8e3;padding:7px 14px;background:#fff;text-align:center}
+  .md-preview th{background:#f2f6fb}
+  .md-preview img{max-width:100%;display:block;margin:12px auto}
+  .md-preview blockquote{border-left:3px solid var(--line);padding-left:14px;color:var(--muted);margin:0 0 12px}
+  .md-preview code{background:#f0f3f8;padding:1px 6px;border-radius:5px;font-size:13px}
+  .md-preview pre{background:#f6f8fb;border:1px solid var(--line);border-radius:9px;padding:13px 16px;overflow:auto;margin:0 0 12px}
+  .math-inline{font-family:"Times New Roman",serif;font-style:italic;padding:0 2px}
+  .math-block{font-family:"Times New Roman",serif;font-size:17px;text-align:center;padding:14px 10px;margin:6px 0 14px;background:#fbfcfe;border:1px dashed #dbe4f0;border-radius:9px;overflow:auto}
+
+  @media(max-width:900px){
+    .auth-shell{grid-template-columns:1fr;height:auto;min-height:500px}.auth-side{display:none}.auth-main{padding:36px 28px}
+    .sidebar{display:none}
+    .detail-grid{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr}
+    .meta-grid{grid-template-columns:repeat(2,1fr)}
+    .compare{grid-template-columns:1fr}
+  }
+
+  /* ---------- 我的手札：原型说明 ---------- */
+  .prototype-banner{position:fixed;left:18px;bottom:18px;z-index:200;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 36px);padding:10px 12px 10px 16px;background:rgba(22,35,58,.94);color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(22,35,58,.24);font-size:13px;line-height:1.5}
+  .prototype-banner b{white-space:nowrap}
+  .prototype-banner span{color:#c6d3e8}
+  .prototype-banner a{white-space:nowrap;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:8px}
+  .prototype-banner a:hover{background:rgba(255,255,255,.24)}
+  @media(max-width:640px){.prototype-banner{align-items:flex-start;flex-wrap:wrap}.prototype-banner span{flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="prototype-banner" role="note">
+  <b>前端原型演示</b>
+  <span>当前页面仅用于展示界面与交互，数据均为模拟，未连接后端服务。</span>
+  <a href="../../index.html">返回我的手札</a>
+</div>
+
+
+<!-- ============ 登录 / 注册 ============ -->
+<section id="authView" class="auth-wrap">
+  <div class="auth-shell">
+    <div class="auth-side">
+      <div class="kicker">毕业论文写作台</div>
+      <h1>智能毕业论文<br>辅助系统</h1>
+      <p class="lead">把论文项目、草稿和修改记录放在同一个地方，写作时只管往下写。</p>
+      <ul class="auth-points">
+        <li><b>项目</b><span>主题、研究方向与写作阶段一目了然</span></li>
+        <li><b>草稿</b><span>自动保存当前稿，手动保存重要版本</span></li>
+        <li><b>AI</b><span>生成三级大纲，润色选中的段落</span></li>
+      </ul>
+    </div>
+    <div class="auth-main">
+      <div class="auth-tabs">
+        <button id="tabLogin" class="active" onclick="toggleAuth(false)">密码登录</button>
+        <button id="tabRegister" onclick="toggleAuth(true)">注册账号</button>
+      </div>
+      <h2 id="authTitle">欢迎回来</h2>
+      <p class="auth-sub" id="authSub">登录后继续你的论文写作</p>
+
+      <form id="loginForm">
+        <div class="auth-field"><label>用户名</label><input class="auth-input" id="loginUser" value="demo" autocomplete="username"></div>
+        <div class="auth-field"><label>密码</label><input class="auth-input" id="loginPass" type="password" value="123456" autocomplete="current-password"></div>
+        <button class="btn btn-primary" type="submit">登 录</button>
+        <p class="demo-tip">演示账号 demo / 123456</p>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="auth-field"><label>用户名</label><input class="auth-input" id="regUser" placeholder="设置登录用户名"></div>
+        <div class="auth-field"><label>密码</label><input class="auth-input" id="regPass" type="password" placeholder="不少于 6 位"></div>
+        <div class="auth-field"><label>确认密码</label><input class="auth-input" id="regPass2" type="password" placeholder="再次输入密码"></div>
+        <button class="btn btn-primary" type="submit">注 册</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 后台布局 ============ -->
+<section id="appView" class="layout hidden">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-mark">论</div><h1>智能毕业论文辅助系统</h1></div>
+    <button class="nav-item active" data-nav="projects" onclick="showPage('projects')">▦&ensp;论文项目</button>
+    <button class="nav-item" data-nav="profile" onclick="showPage('profile')">◉&ensp;个人资料</button>
+    <div class="sidebar-foot">每一次修改，都有迹可循。</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="crumb" id="crumb">论文项目</span>
+      <div class="spacer"></div>
+      <div class="user-chip">
+        <div class="avatar">D</div>
+        <span id="chipName">demo</span>
+        <span class="tag">普通用户</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">退出登录</button>
+    </header>
+
+    <!-- 项目列表 -->
+    <div class="content" id="page-projects">
+      <div class="stats">
+        <div class="card stat"><div class="lbl">论文项目</div><div class="num" id="statProjects">3</div></div>
+        <div class="card stat"><div class="lbl">正在撰写</div><div class="num" id="statWriting">2</div></div>
+        <div class="card stat"><div class="lbl">已保存版本</div><div class="num" id="statVersions">4</div></div>
+      </div>
+
+      <div class="page-head">
+        <h2>我的论文项目</h2>
+        <div class="spacer"></div>
+        <input class="input search" id="searchInput" placeholder="搜索题目或主题…" oninput="renderProjects()">
+        <button class="btn btn-primary" onclick="openProjectModal()">＋ 新建项目</button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead><tr>
+            <th style="width:34%">论文题目 / 主题</th><th>研究方向</th><th style="width:15%">写作阶段</th><th>更新时间</th><th style="width:210px">操作</th>
+          </tr></thead>
+          <tbody id="projectRows"></tbody>
+        </table>
+        <div class="empty hidden" id="projectEmpty">暂无项目，点击右上角「新建项目」开始</div>
+        <div class="pager"><span id="pagerInfo"></span><button class="cur">1</button></div>
+      </div>
+    </div>
+
+    <!-- 项目详情 / 草稿编辑 -->
+    <div class="content hidden" id="page-detail">
+      <div class="page-head">
+        <button class="btn btn-ghost btn-sm" onclick="showPage('projects')">← 返回列表</button>
+        <h2 id="detailTitle">项目详情</h2>
+        <span class="tag tag-teal" id="detailVersionTag">草稿 v5</span>
+      </div>
+
+      <div class="card panel" style="margin-bottom:18px">
+        <div class="meta-grid">
+          <div class="meta"><div class="lbl">主题</div><div class="val" id="metaTopic">—</div></div>
+          <div class="meta"><div class="lbl">研究方向</div><div class="val" id="metaDirection">—</div></div>
+          <div class="meta"><div class="lbl">创建时间</div><div class="val" id="metaCreated">—</div></div>
+          <div class="meta"><div class="lbl">写作阶段</div>
+            <select class="input" id="stageSelect" onchange="onStageChange(this.value)" style="padding:7px 10px">
+              <option>选题阶段</option><option>大纲阶段</option><option>初稿撰写</option><option>修改完善</option><option>已定稿</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="card panel editor-panel" id="editorPanel">
+          <h3>✎ 论文草稿 <span class="tag">Markdown + LaTeX 公式</span></h3>
+          <div class="editor-tools">
+            <button class="btn btn-teal btn-sm" onclick="polishSelection()">✦ AI 润色选中文本</button>
+            <button class="btn btn-primary btn-sm" onclick="saveSnapshot()">保存版本</button>
+            <button class="btn btn-ghost btn-sm" onclick="openHistory()">历史版本</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportPdf()">导出 PDF</button>
+            <span class="save-state ok" id="saveState">已保存</span>
+            <span style="flex:1"></span>
+            <span class="fullscreen-hint">按 <kbd>Esc</kbd> 退出全屏</span>
+            <button class="btn btn-ghost btn-sm" id="fullscreenBtn" onclick="toggleFullscreenEditor()">⛶ 全屏编辑</button>
+          </div>
+          <div class="format-bar">
+            <button class="btn btn-ghost btn-sm" onclick="insertSnippet('h1')">一级标题</button>
+            <button class="btn btn-ghost btn-sm" onclick="insertSnippet('h2')">二级标题</button>
+            <button class="btn btn-ghost btn-sm" onclick="insertSnippet('h3')">三级标题</button>
+            <span class="sep"></span>
+            <button class="btn btn-ghost btn-sm" onclick="insertSnippet('table')">插入表格</button>
+            <button class="btn btn-ghost btn-sm" onclick="insertSnippet('formula-inline')">行内公式</button>
+            <button class="btn btn-ghost btn-sm" onclick="insertSnippet('formula-block')">独立公式</button>
+            <button class="btn btn-ghost btn-sm" onclick="insertSnippet('image')" title="复制图片后在编辑区按 Ctrl+V 粘贴">粘贴图片</button>
+            <span style="flex:1"></span>
+            <span class="segmented">
+              <button id="modeEdit" class="active" onclick="setEditorMode('edit')">编辑</button>
+              <button id="modeSplit" onclick="setEditorMode('split')">分屏</button>
+              <button id="modePreview" onclick="setEditorMode('preview')">预览</button>
+            </span>
+          </div>
+          <div class="editor-wrap mode-edit" id="editorWrap">
+            <textarea id="draftEditor" placeholder="用 Markdown 写论文：# 一级标题，## 二级标题，公式用 $...$ 或 $$...$$；图片可直接粘贴，停止输入约 2 秒后自动保存…"></textarea>
+            <div class="md-preview" id="mdPreview"></div>
+          </div>
+          <div class="editor-foot"><span>自动保存只更新当前稿；「保存版本」留历史快照；图片可直接粘贴；公式用 LaTeX 语法，预览中渲染</span><span id="wordCount">0 字</span></div>
+        </div>
+
+        <div class="card panel outline-panel">
+          <h3>✦ AI 三级大纲</h3>
+          <div class="field"><label>论文主题</label><input class="input" id="outlineTopic"></div>
+          <div style="display:flex;gap:9px;margin-bottom:14px">
+            <button class="btn btn-primary btn-sm" id="outlineBtn" onclick="generateOutline()">生成大纲</button>
+            <button class="btn btn-ghost btn-sm" id="outlineInsertBtn" onclick="insertOutline()" disabled>写入草稿</button>
+          </div>
+          <div class="outline-box" id="outlineBox"><div class="outline-empty">尚未生成大纲<br>输入主题后点击「生成大纲」</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 个人资料 -->
+    <div class="content hidden" id="page-profile">
+      <div class="page-head"><h2>个人资料</h2></div>
+      <div class="detail-grid" style="grid-template-columns:1fr 1fr">
+        <div class="card panel">
+          <h3>基本资料</h3>
+          <div class="field"><label>用户名（不可修改）</label><input class="input" value="demo" disabled></div>
+          <div class="field"><label>昵称</label><input class="input" id="profileNick" value="小明"></div>
+          <div class="field"><label>邮箱</label><input class="input" value="demo@example.com"></div>
+          <div class="field"><label>手机号</label><input class="input" value="13800000000"></div>
+          <div class="field"><label>角色</label><input class="input" value="普通用户（user）" disabled></div>
+          <button class="btn btn-primary" onclick="toast('个人资料已保存（原型模拟）')">保存资料</button>
+        </div>
+        <div class="card panel">
+          <h3>修改密码</h3>
+          <div class="field"><label>原密码</label><input class="input" type="password" placeholder="输入原密码"></div>
+          <div class="field"><label>新密码</label><input class="input" type="password" placeholder="不少于 6 位"></div>
+          <div class="field"><label>确认新密码</label><input class="input" type="password" placeholder="再次输入新密码"></div>
+          <button class="btn btn-primary" onclick="toast('密码修改成功（原型模拟）')">修改密码</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 项目新增/编辑弹窗 ============ -->
+<div class="mask hidden" id="projectMask">
+  <div class="card modal">
+    <h3 id="projectModalTitle">新建论文项目</h3>
+    <div class="field"><label>论文题目 *</label><input class="input" id="fTitle" placeholder="如：基于 Spring Boot 的智能毕业论文辅助系统设计与实现"></div>
+    <div class="field"><label>主题 *</label><input class="input" id="fTopic" placeholder="如：智能毕业论文辅助系统"></div>
+    <div class="field"><label>研究方向</label><input class="input" id="fDirection" placeholder="如：Web 应用开发 / 大模型应用"></div>
+    <div class="field"><label>写作阶段</label>
+      <select class="input" id="fStage">
+        <option>选题阶段</option><option>大纲阶段</option><option>初稿撰写</option><option>修改完善</option><option>已定稿</option>
+      </select>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeMask('projectMask')">取消</button>
+      <button class="btn btn-primary" onclick="submitProject()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AI 润色对比弹窗 ============ -->
+<div class="mask hidden" id="polishMask">
+  <div class="card modal wide">
+    <h3>✦ AI 润色结果</h3>
+    <div class="compare">
+      <div><div class="cap">原文</div><div class="box" id="polishOriginal"></div></div>
+      <div><div class="cap">润色后</div><div class="box new" id="polishResult"></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeMask('polishMask')">取消</button>
+      <button class="btn btn-teal" onclick="applyPolish()">一键替换到草稿</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 历史版本抽屉 ============ -->
+<div class="drawer-mask hidden" id="historyMask" onclick="closeHistory()"></div>
+<aside class="drawer hidden" id="historyDrawer">
+  <div class="drawer-head"><h3>草稿历史版本</h3><button class="btn btn-ghost btn-sm" onclick="closeHistory()">关闭</button></div>
+  <div class="drawer-body" id="historyList"></div>
+</aside>
+
+<!-- ============ 历史版本预览弹窗 ============ -->
+<div class="mask hidden" id="previewMask" onclick="if(event.target===this)closeMask('previewMask')">
+  <div class="card modal wide">
+    <div style="display:flex;align-items:center;margin-bottom:14px">
+      <h3 id="previewTitle" style="margin:0;flex:1">历史版本预览</h3>
+      <span class="segmented">
+        <button id="previewModeSource" onclick="setPreviewMode('source')">源码</button>
+        <button id="previewModeRender" class="active" onclick="setPreviewMode('render')">预览</button>
+      </span>
+    </div>
+    <div class="md-preview" id="previewContent" style="max-height:52vh;border:1px solid var(--line);border-radius:11px;background:#fffdf7"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeMask('previewMask')">关闭</button>
+      <button class="btn btn-primary" id="previewRestoreBtn">恢复到编辑区</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 模拟数据 ================= */
+let projects = [
+  {id:1,title:"基于 Spring Boot 的智能毕业论文辅助系统设计与实现",topic:"智能毕业论文辅助系统",
+   direction:"Web 应用开发 / 大模型应用",stage:"初稿撰写",updated:"2026-12-15 14:20",created:"2026-12-10",
+   outline:"第1章 绪论\n  1.1 研究背景与意义\n    1.1.1 毕业论文写作的现状与痛点\n    1.1.2 智能辅助工具的发展趋势\n  1.2 国内外研究现状\n  1.3 本文主要工作与结构安排\n第2章 相关技术介绍\n  2.1 Spring Boot 与 MyBatis-Plus\n  2.2 Vue 3 与 Element Plus\n  2.3 大语言模型接口调用方式\n第3章 系统需求分析\n  3.1 功能需求分析\n  3.2 非功能需求分析\n  3.3 可行性分析\n第4章 系统设计\n  4.1 总体架构设计\n  4.2 数据库设计\n    4.2.1 实体关系设计\n    4.2.2 数据表设计\n  4.3 接口设计\n第5章 系统实现\n  5.1 用户中心模块实现\n  5.2 论文项目模块实现\n  5.3 草稿管理模块实现\n    5.3.1 自动保存实现\n    5.3.2 历史版本实现\n  5.4 AI 辅助模块实现\n第6章 系统测试\n  6.1 功能测试\n  6.2 测试结果分析\n第7章 总结与展望",
+   draft:"# 第1章 绪论\n\n## 1.1 研究背景与意义\n\n毕业论文是本科教学环节中非常重要的一部分，它可以检验学生综合运用所学知识解决实际问题的能力。但是在实际写作过程中，很多学生会遇到选题方向不明确、论文结构不合理、草稿反复修改难以管理等问题，写作效率比较低。\n\n### 1.1.1 写作效率的量化说明\n\n设单篇论文平均修改轮次为 $n$，每轮耗时为 $t$，则总耗时可表示为：\n\n$$T = \\sum_{i=1}^{n} t_i$$\n\n| 写作环节 | 传统方式 | 使用本系统 |\n| --- | --- | --- |\n| 大纲拟定 | 手工梳理 | AI 生成三级大纲 |\n| 草稿保存 | 本地文件多版本 | 自动保存 + 手动快照 |\n| 文字润色 | 自行修改 | 选中文本 AI 润色 |\n\n随着大语言模型技术的发展，利用人工智能辅助论文写作逐渐成为可能。本文设计并实现了一个智能毕业论文辅助系统，学生可以在系统中管理论文项目、在线编辑草稿并自动保存，还可以借助大模型生成论文大纲、对选中文本进行润色，从而提高论文写作的效率和质量。",
+   snapshots:[
+     {v:3,note:"绪论初稿完成",time:"2026-12-15 11:02",content:"第1章 绪论\n\n1.1 研究背景与意义\n\n毕业论文是本科教学中非常重要的一部分。但是很多学生在写作时不知道怎么安排结构，草稿改来改去也容易丢，效率比较低。\n\n本文做了一个智能毕业论文辅助系统，可以管理论文项目、在线写草稿、自动保存，还能用大模型生成大纲和润色文字。"},
+     {v:2,note:"大纲写入后",time:"2026-12-14 20:41",content:"第1章 绪论\n  1.1 研究背景与意义\n  1.2 国内外研究现状\n  1.3 本文主要工作\n第2章 相关技术介绍\n第3章 系统需求分析\n第4章 系统设计\n第5章 系统实现\n第6章 系统测试\n第7章 总结与展望"},
+     {v:1,note:"开题记录",time:"2026-12-14 18:03",content:"毕业论文辅助系统，先把题目和主题定下来，后面再慢慢写正文。"}
+   ]},
+  {id:2,title:"基于 Vue 3 的校园二手交易平台前端设计",topic:"校园二手交易平台",
+   direction:"前端工程化",stage:"大纲阶段",updated:"2026-12-13 21:47",created:"2026-12-08",outline:"",
+   draft:"第1章 绪论\n\n校园二手交易需求长期存在，但现有平台信息分散、信任机制不足……",
+   snapshots:[
+     {v:1,note:"提纲草稿",time:"2026-12-12 16:20",content:"（提纲草稿）"}
+   ]},
+  {id:3,title:"面向课程设计的任务协同管理系统研究",topic:"任务协同管理",
+   direction:"软件工程",stage:"修改完善",updated:"2026-12-11 09:30",created:"2026-12-05",outline:"",
+   draft:"第1章 绪论\n\n小组任务协同中常见的进度不透明问题……",
+   snapshots:[]}
+];
+let currentProject = null, editingId = null, saveTimer = null, lastSavedContent = "";
+let polishRange = null;
+
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._timer); t._timer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+function closeMask(id){ $(id).classList.add("hidden"); }
+
+/* ================= 登录 / 注册 ================= */
+function toggleAuth(toRegister){
+  $("loginForm").classList.toggle("hidden", toRegister);
+  $("registerForm").classList.toggle("hidden", !toRegister);
+  $("tabLogin").classList.toggle("active", !toRegister);
+  $("tabRegister").classList.toggle("active", toRegister);
+  $("authTitle").textContent = toRegister ? "创建账号" : "欢迎回来";
+  $("authSub").textContent = toRegister ? "注册后开始管理你的毕业论文" : "登录后继续你的论文写作";
+}
+$("loginForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!$("loginUser").value.trim() || !$("loginPass").value){ toast("请输入用户名和密码"); return; }
+  $("chipName").textContent = $("loginUser").value.trim();
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  renderProjects();
+  toast("登录成功，欢迎回来");
+});
+$("registerForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if($("regPass").value.length < 6){ toast("密码不少于 6 位"); return; }
+  if($("regPass").value !== $("regPass2").value){ toast("两次输入的密码不一致"); return; }
+  toast("注册成功，请登录（原型模拟）");
+  toggleAuth(false);
+});
+function logout(){
+  $("appView").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+  toast("已退出登录");
+}
+
+/* ================= 页面切换 ================= */
+function showPage(page){
+  ["projects","detail","profile"].forEach(p=>$("page-"+p).classList.toggle("hidden", p!==page));
+  document.querySelectorAll(".nav-item[data-nav]").forEach(n=>
+    n.classList.toggle("active", n.dataset.nav===page || (page==="detail" && n.dataset.nav==="projects")));
+  $("crumb").textContent = {projects:"论文项目",detail:"论文项目 / 详情",profile:"个人资料"}[page];
+  document.body.classList.toggle("detail-mode", page==="detail");
+  if(page!=="detail") exitFullscreenEditor();
+  window.scrollTo(0,0);
+}
+
+/* ================= 项目列表 ================= */
+function renderProjects(){
+  const kw = $("searchInput").value.trim();
+  const list = projects.filter(p=>!kw || p.title.includes(kw) || p.topic.includes(kw));
+  $("projectRows").innerHTML = list.map(p=>`
+    <tr>
+      <td><div class="proj-title" onclick="openDetail(${p.id})">${p.title}</div>
+          <div class="proj-topic">主题：${p.topic}</div></td>
+      <td>${p.direction || "—"}</td>
+      <td><span class="tag ${p.stage==="已定稿"?"tag-teal":""}">${p.stage}</span></td>
+      <td style="color:var(--muted)">${p.updated}</td>
+      <td><div class="row-actions">
+        <button class="btn btn-primary btn-sm" onclick="openDetail(${p.id})">进入编辑</button>
+        <button class="btn btn-ghost btn-sm" onclick="openProjectModal(${p.id})">编辑</button>
+        <button class="btn btn-danger-ghost btn-sm" onclick="deleteProject(${p.id})">删除</button>
+      </div></td>
+    </tr>`).join("");
+  $("projectEmpty").classList.toggle("hidden", list.length>0);
+  $("pagerInfo").textContent = `共 ${list.length} 个项目`;
+  $("statProjects").textContent = projects.length;
+  $("statWriting").textContent = projects.filter(p=>["初稿撰写","修改完善"].includes(p.stage)).length;
+  $("statVersions").textContent = projects.reduce((s,p)=>s+p.snapshots.length,0);
+}
+function openProjectModal(id){
+  editingId = id || null;
+  const p = projects.find(x=>x.id===id);
+  $("projectModalTitle").textContent = p ? "编辑论文项目" : "新建论文项目";
+  $("fTitle").value = p ? p.title : "";
+  $("fTopic").value = p ? p.topic : "";
+  $("fDirection").value = p ? p.direction : "";
+  $("fStage").value = p ? p.stage : "选题阶段";
+  $("projectMask").classList.remove("hidden");
+}
+function submitProject(){
+  const title = $("fTitle").value.trim(), topic = $("fTopic").value.trim();
+  if(!title || !topic){ toast("论文题目和主题不能为空"); return; }
+  const data = {title, topic, direction:$("fDirection").value.trim(),
+                stage:$("fStage").value, updated:"刚刚"};
+  if(editingId){
+    Object.assign(projects.find(p=>p.id===editingId), data);
+    toast("项目已更新（原型模拟）");
+  }else{
+    projects.unshift({id:Date.now(), created:"2026-12-15", outline:"", draft:"", snapshots:[], ...data});
+    toast("项目创建成功（原型模拟）");
+  }
+  closeMask("projectMask"); renderProjects();
+}
+function deleteProject(id){
+  const p = projects.find(x=>x.id===id);
+  if(!confirm(`确定删除「${p.title}」吗？其草稿与全部历史版本将一并删除。`)) return;
+  projects = projects.filter(x=>x.id!==id);
+  renderProjects(); toast("项目已删除（原型模拟）");
+}
+
+/* ================= 项目详情 / 草稿 ================= */
+function openDetail(id){
+  currentProject = projects.find(p=>p.id===id);
+  const p = currentProject;
+  $("detailTitle").textContent = p.title;
+  $("metaTopic").textContent = p.topic;
+  $("metaDirection").textContent = p.direction || "—";
+  $("metaCreated").textContent = p.created;
+  $("stageSelect").value = p.stage;
+  $("outlineTopic").value = p.topic;
+  $("draftEditor").value = p.draft || "";
+  lastSavedContent = $("draftEditor").value;
+  updateEditorMeta();
+  renderPreview();
+  setSaveState("ok", p.draft ? "当前稿已自动保存" : "尚未开始写作");
+  if(p.outline){
+    $("outlineBox").textContent = p.outline;
+    $("outlineInsertBtn").disabled = false;
+  }else{
+    $("outlineBox").innerHTML = '<div class="outline-empty">尚未生成大纲<br>输入主题后点击「生成大纲」</div>';
+    $("outlineInsertBtn").disabled = true;
+  }
+  showPage("detail");
+}
+function onStageChange(v){
+  if(currentProject){ currentProject.stage = v; currentProject.updated = "刚刚"; toast("写作阶段已更新为「"+v+"」（原型模拟）"); }
+}
+function setSaveState(cls, text){
+  const el = $("saveState"); el.className = "save-state "+cls; el.textContent = text;
+}
+function updateEditorMeta(){
+  const text = $("draftEditor").value.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
+  $("wordCount").textContent = text.replace(/\s/g,"").length + " 字";
+  const count = currentProject ? currentProject.snapshots.length : 0;
+  $("detailVersionTag").textContent = count ? `已保存 ${count} 个版本` : "暂无保存版本";
+}
+function onEditorInput(){
+  updateEditorMeta();
+  renderPreview();
+  if($("draftEditor").value === lastSavedContent){ setSaveState("ok","已保存"); return; }
+  setSaveState("saving","编辑中，稍后自动保存当前稿…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>saveDraft(false), 2000);
+}
+$("draftEditor").addEventListener("input", onEditorInput);
+const MAX_PASTED_IMAGE_SIZE = 5 * 1024 * 1024;
+function readFileAsDataUrl(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function handleEditorPaste(event){
+  const clipboard = event.clipboardData;
+  if(!clipboard) return;
+  const filesFromList = Array.from(clipboard.files || []).filter(file=>file.type.startsWith("image/"));
+  const filesFromItems = Array.from(clipboard.items || [])
+    .filter(item=>item.kind === "file" && item.type.startsWith("image/"))
+    .map(item=>item.getAsFile())
+    .filter(Boolean);
+  const imageFiles = filesFromList.length ? filesFromList : filesFromItems;
+  if(!imageFiles.length) return;
+  event.preventDefault();
+  if(imageFiles.some(file=>file.size > MAX_PASTED_IMAGE_SIZE)){
+    toast("图片超过 5MB，请压缩后再粘贴");
+    return;
+  }
+  try{
+    const dataUrls = await Promise.all(imageFiles.map(readFileAsDataUrl));
+    const markdown = dataUrls
+      .map((url, index)=>"\n![粘贴图片" + (dataUrls.length > 1 ? index + 1 : "") + "](" + url + ")\n")
+      .join("\n");
+    insertAtCursor(markdown);
+    toast("图片已粘贴到草稿，正在自动保存");
+  }catch(error){
+    toast("图片粘贴失败，请重试");
+  }
+}
+$("draftEditor").addEventListener("paste", handleEditorPaste);
+function saveDraft(notify){
+  // 自动保存：只覆盖当前稿，不产生历史版本
+  if(!currentProject) return;
+  const content = $("draftEditor").value;
+  if(content === lastSavedContent){
+    setSaveState("ok","当前稿已自动保存");
+    return;
+  }
+  setSaveState("saving","自动保存中…");
+  setTimeout(()=>{
+    currentProject.draft = content;
+    currentProject.updated = "刚刚";
+    lastSavedContent = content;
+    setSaveState("ok", `当前稿已自动保存 ${new Date().toLocaleTimeString("zh-CN",{hour12:false})}`);
+    if(notify) toast("当前稿已保存（原型模拟）");
+  }, 450);
+}
+function saveSnapshot(){
+  // 手动保存版本：把当前稿存一份历史快照
+  if(!currentProject) return;
+  const content = $("draftEditor").value;
+  if(!content.trim()){ toast("草稿为空，先写点内容再保存版本"); return; }
+  const latestSnap = currentProject.snapshots[0];
+  if(latestSnap && latestSnap.content === content){
+    toast(`内容与 v${latestSnap.v} 相同，无需重复保存版本`);
+    return;
+  }
+  currentProject.draft = content;
+  lastSavedContent = content;
+  const nextV = (latestSnap?.v || 0) + 1;
+  currentProject.snapshots.unshift({v:nextV, note:"手动保存", time:"刚刚", content});
+  currentProject.updated = "刚刚";
+  updateEditorMeta();
+  setSaveState("ok", `当前稿已自动保存 · 已存版本 v${nextV}`);
+  toast(`已保存为版本 v${nextV}（原型模拟）`);
+}
+
+/* ================= 历史版本 ================= */
+function openHistory(){
+  const p = currentProject;
+  $("historyList").innerHTML = p.snapshots.length ? p.snapshots.map((ver,i)=>`
+    <div class="ver-item ${i===0?"current":""}">
+      <div class="ver-top"><b>v${ver.v}</b><span class="tag ${i===0?"":"tag-teal"}">${ver.note}</span>
+        ${i===0?'<span class="tag">最近保存</span>':""}<time>${ver.time}</time></div>
+      <div class="ver-abs">${ver.content.replace(/</g,"&lt;")}</div>
+      <div class="ver-actions">
+        <button class="btn btn-ghost btn-sm" onclick="previewVersion(${ver.v})">预览全文</button>
+        <button class="btn btn-primary btn-sm" onclick="restoreVersion(${ver.v})">恢复到编辑区</button>
+      </div>
+    </div>`).join("")
+    : '<div class="empty">暂无保存的版本<br>写到一个阶段后，点击「保存版本」留一份快照</div>';
+  $("historyMask").classList.remove("hidden");
+  $("historyDrawer").classList.remove("hidden");
+}
+function closeHistory(){
+  $("historyMask").classList.add("hidden");
+  $("historyDrawer").classList.add("hidden");
+}
+let previewContentText = "";
+function previewVersion(v){
+  const ver = currentProject.snapshots.find(x=>x.v===v);
+  previewContentText = ver.content;
+  $("previewTitle").textContent = `草稿 v${ver.v} · ${ver.note} · ${ver.time}`;
+  $("previewRestoreBtn").onclick = ()=>{ closeMask("previewMask"); restoreVersion(v); };
+  setPreviewMode("render");
+  $("previewMask").classList.remove("hidden");
+}
+function setPreviewMode(mode){
+  $("previewModeSource").classList.toggle("active", mode==="source");
+  $("previewModeRender").classList.toggle("active", mode==="render");
+  const box = $("previewContent");
+  if(mode==="render"){
+    box.style.whiteSpace = "normal";
+    box.style.fontFamily = "";
+    box.innerHTML = renderMarkdown(previewContentText);
+  }else{
+    box.style.whiteSpace = "pre-wrap";
+    box.style.fontFamily = 'Consolas,"PingFang SC","Microsoft YaHei",monospace';
+    box.textContent = previewContentText;
+  }
+}
+function restoreVersion(v){
+  const ver = currentProject.snapshots.find(x=>x.v===v);
+  if(!confirm(`确定把 v${v} 恢复到编辑区吗？当前稿将被覆盖（已保存的版本不受影响），恢复后可再手动保存为新版本。`)) return;
+  $("draftEditor").value = ver.content;
+  closeHistory();
+  updateEditorMeta();
+  renderPreview();
+  saveDraft(false);
+  toast(`已恢复 v${v} 到编辑区，当前稿已自动保存`);
+}
+
+/* ================= AI 大纲 ================= */
+function generateOutline(){
+  const topic = $("outlineTopic").value.trim();
+  if(!topic){ toast("请先输入论文主题"); return; }
+  const btn = $("outlineBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 生成中…';
+  $("outlineBox").innerHTML = '<div class="outline-empty">大模型生成中，请稍候…<br>（原型模拟，正式版调用 AiService）</div>';
+  setTimeout(()=>{
+    const outline =
+`第1章 绪论
+  1.1 研究背景与意义
+    1.1.1 ${topic}的现状与问题
+    1.1.2 本课题的研究价值
+  1.2 国内外研究现状
+  1.3 本文主要工作与结构安排
+第2章 相关技术介绍
+  2.1 Spring Boot 与 MyBatis-Plus
+  2.2 Vue 3 与 Element Plus
+  2.3 大语言模型接口调用
+第3章 系统需求分析
+  3.1 功能需求分析
+  3.2 非功能需求分析
+  3.3 可行性分析
+第4章 系统设计
+  4.1 总体架构设计
+  4.2 数据库设计
+    4.2.1 实体关系设计
+    4.2.2 数据表设计
+  4.3 接口设计
+第5章 系统实现
+  5.1 用户中心模块实现
+  5.2 论文项目模块实现
+  5.3 草稿管理模块实现
+  5.4 AI 辅助模块实现
+第6章 系统测试
+  6.1 功能测试
+  6.2 测试结果分析
+第7章 总结与展望`;
+    currentProject.outline = outline;
+    $("outlineBox").textContent = outline;
+    $("outlineInsertBtn").disabled = false;
+    btn.disabled = false; btn.textContent = "重新生成";
+    toast("大纲已生成并保存（原型模拟）");
+  }, 1300);
+}
+function insertOutline(){
+  if(!currentProject.outline) return;
+  if(!confirm("将大纲追加到草稿正文末尾？当前稿会自动保存，如需留档请再点「保存版本」。")) return;
+  const ed = $("draftEditor");
+  ed.value = (ed.value.trim() ? ed.value.replace(/\s+$/,"") + "\n\n" : "") + outlineToMarkdown(currentProject.outline);
+  updateEditorMeta();
+  renderPreview();
+  saveDraft(true);
+}
+
+/* ================= AI 润色 ================= */
+function polishSelection(){
+  if($("editorWrap").classList.contains("mode-preview")) setEditorMode("edit");
+  const ed = $("draftEditor");
+  const start = ed.selectionStart, end = ed.selectionEnd;
+  const text = ed.value.substring(start, end);
+  if(!text.trim()){ toast("请先在编辑区选中一段文字"); ed.focus(); return; }
+  if(text.length > 2000){ toast("选中文本过长，请分段润色（上限 2000 字）"); return; }
+  polishRange = {start, end};
+  $("polishOriginal").textContent = text;
+  $("polishResult").textContent = "大模型润色中，请稍候…";
+  $("polishMask").classList.remove("hidden");
+  setTimeout(()=>{ $("polishResult").textContent = mockPolish(text); }, 900);
+}
+function mockPolish(text){
+  // 原型模拟润色效果，正式版由 AiService 调用大模型返回
+  let t = text.trim()
+    .replace(/非常重要的一部分/g,"至关重要的组成部分")
+    .replace(/可以检验/g,"能够有效检验")
+    .replace(/但是在实际写作过程中，很多学生会遇到/g,"然而，在实际写作过程中，不少学生面临")
+    .replace(/等问题，写作效率比较低/g,"等问题，整体写作效率较低")
+    .replace(/逐渐成为可能/g,"逐步成为现实")
+    .replace(/本文设计并实现了一个/g,"本文设计并实现了一套")
+    .replace(/还可以使用/g,"亦可借助")
+    .replace(/从而提高/g,"进而提升");
+  if(t === text.trim()) t = "经润色：" + t.replace(/。/g,"；").replace(/；$/,"。");
+  return t;
+}
+function applyPolish(){
+  const ed = $("draftEditor");
+  const polished = $("polishResult").textContent;
+  ed.value = ed.value.substring(0, polishRange.start) + polished + ed.value.substring(polishRange.end);
+  closeMask("polishMask");
+  updateEditorMeta();
+  renderPreview();
+  toast("已替换到草稿，正在自动保存");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>saveDraft(false), 600);
+}
+
+/* ================= Markdown + LaTeX 编辑器 =================
+   原型用自写简易渲染器演示效果；正式版用 md-editor-v3（内置 KaTeX 公式渲染、
+   工具栏、全屏），粘贴图片转成 Data URL 嵌入 Markdown，随草稿存入 LONGTEXT，
+   不上传到独立图片服务器，也不要求用户手动填写图片链接。 */
+function setEditorMode(mode){
+  const wrap = $("editorWrap");
+  wrap.className = "editor-wrap mode-" + mode;
+  ["Edit","Split","Preview"].forEach(m =>
+    $("mode"+m).classList.toggle("active", m.toLowerCase()===mode));
+  if(mode!=="edit") renderPreview();
+}
+function toggleFullscreenEditor(){
+  const panel = $("editorPanel");
+  const on = panel.classList.toggle("fullscreen");
+  $("fullscreenBtn").textContent = on ? "✕ 退出全屏（Esc）" : "⛶ 全屏编辑";
+  if(on){
+    $("draftEditor").focus();
+    toast("已进入全屏编辑，按 Esc 或点击「退出全屏」返回");
+  }
+}
+function exitFullscreenEditor(){
+  const panel = $("editorPanel");
+  if(panel && panel.classList.contains("fullscreen")){
+    panel.classList.remove("fullscreen");
+    $("fullscreenBtn").textContent = "⛶ 全屏编辑";
+  }
+}
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") exitFullscreenEditor();
+});
+function insertAtCursor(text, selectStart, selectEnd){
+  const ed = $("draftEditor");
+  const start = ed.selectionStart, end = ed.selectionEnd;
+  ed.value = ed.value.substring(0,start) + text + ed.value.substring(end);
+  ed.focus();
+  if(selectStart!=null) ed.setSelectionRange(start+selectStart, start+selectEnd);
+  else ed.setSelectionRange(start+text.length, start+text.length);
+  onEditorInput();
+}
+function insertSnippet(type){
+  if($("editorWrap").classList.contains("mode-preview")) setEditorMode("edit");
+  const ed = $("draftEditor");
+  const selected = ed.value.substring(ed.selectionStart, ed.selectionEnd);
+  if(type==="h1") insertAtCursor("\n# " + (selected||"一级标题") + "\n");
+  else if(type==="h2") insertAtCursor("\n## " + (selected||"二级标题") + "\n");
+  else if(type==="h3") insertAtCursor("\n### " + (selected||"三级标题") + "\n");
+  else if(type==="table") insertAtCursor("\n| 列1 | 列2 | 列3 |\n| --- | --- | --- |\n| 内容 | 内容 | 内容 |\n| 内容 | 内容 | 内容 |\n");
+  else if(type==="formula-inline"){
+    const body = selected || "E = mc^2";
+    insertAtCursor("$" + body + "$", 1, 1+body.length);
+  }
+  else if(type==="formula-block"){
+    const body = selected || "T = \\sum_{i=1}^{n} t_i";
+    insertAtCursor("\n$$\n" + body + "\n$$\n");
+  }
+  else if(type==="image"){
+    ed.focus();
+    toast("复制图片后，在编辑区按 Ctrl+V 直接粘贴即可");
+  }
+}
+function outlineToMarkdown(outline){
+  return outline.split("\n").map(line=>{
+    const s = line.trim();
+    if(/^第.+章/.test(s)) return "# " + s;
+    if(/^\d+\.\d+\.\d+/.test(s)) return "### " + s;
+    if(/^\d+\.\d+/.test(s)) return "## " + s;
+    return s;
+  }).join("\n\n");
+}
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function formatMath(tex){
+  let s = escapeHtml(tex.trim());
+  s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
+  s = s.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+  const sym = {"\\alpha":"α","\\beta":"β","\\gamma":"γ","\\theta":"θ","\\lambda":"λ","\\mu":"μ",
+    "\\pi":"π","\\sigma":"σ","\\omega":"ω","\\sum":"Σ","\\prod":"Π","\\int":"∫","\\infty":"∞",
+    "\\times":"×","\\div":"÷","\\cdot":"·","\\le":"≤","\\ge":"≥","\\ne":"≠","\\approx":"≈",
+    "\\rightarrow":"→","\\left":"", "\\right":"", "\\displaystyle":""};
+  for(const k in sym) s = s.split(k).join(sym[k]);
+  s = s.replace(/\^\{([^{}]+)\}/g,"<sup>$1</sup>").replace(/\^(\w)/g,"<sup>$1</sup>");
+  s = s.replace(/_\{([^{}]+)\}/g,"<sub>$1</sub>").replace(/_(\w)/g,"<sub>$1</sub>");
+  s = s.replace(/\\[a-zA-Z]+/g,"").replace(/[{}]/g,"");
+  return s;
+}
+function renderInline(s){
+  s = escapeHtml(s);
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,'<img src="$2" alt="$1">');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+  s = s.replace(/`([^`]+)`/g,"<code>$1</code>");
+  s = s.replace(/\$([^$\n]+)\$/g,(m,tex)=>'<span class="math-inline">'+formatMath(tex)+"</span>");
+  return s;
+}
+function renderMarkdown(md){
+  const lines = md.split("\n");
+  let html = "", i = 0;
+  const isTableSep = s => /^\|?[\s:|-]+\|?$/.test(s) && s.includes("-");
+  while(i < lines.length){
+    const line = lines[i];
+    if(!line.trim()){ i++; continue; }
+    if(line.trim()==="$$"){
+      let tex = ""; i++;
+      while(i<lines.length && lines[i].trim()!=="$$"){ tex += lines[i] + " "; i++; }
+      i++;
+      html += '<div class="math-block">' + formatMath(tex) + "</div>";
+      continue;
+    }
+    if(line.trim().startsWith("```")){
+      let code = ""; i++;
+      while(i<lines.length && !lines[i].trim().startsWith("```")){ code += lines[i] + "\n"; i++; }
+      i++;
+      html += "<pre>" + escapeHtml(code) + "</pre>";
+      continue;
+    }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if(h){ const lv = Math.min(h[1].length,3); html += `<h${lv}>` + renderInline(h[2]) + `</h${lv}>`; i++; continue; }
+    if(line.includes("|") && i+1<lines.length && isTableSep(lines[i+1])){
+      const cells = s => s.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      html += "<table><tr>" + cells(line).map(c=>"<th>"+renderInline(c)+"</th>").join("") + "</tr>";
+      i += 2;
+      while(i<lines.length && lines[i].includes("|") && lines[i].trim()){
+        html += "<tr>" + cells(lines[i]).map(c=>"<td>"+renderInline(c)+"</td>").join("") + "</tr>";
+        i++;
+      }
+      html += "</table>";
+      continue;
+    }
+    if(/^\s*[-*]\s+/.test(line)){
+      html += "<ul>";
+      while(i<lines.length && /^\s*[-*]\s+/.test(lines[i])){
+        html += "<li>" + renderInline(lines[i].replace(/^\s*[-*]\s+/,"")) + "</li>"; i++;
+      }
+      html += "</ul>";
+      continue;
+    }
+    if(/^\s*\d+\.\s+/.test(line)){
+      html += "<ol>";
+      while(i<lines.length && /^\s*\d+\.\s+/.test(lines[i])){
+        html += "<li>" + renderInline(lines[i].replace(/^\s*\d+\.\s+/,"")) + "</li>"; i++;
+      }
+      html += "</ol>";
+      continue;
+    }
+    if(line.trim().startsWith(">")){
+      html += "<blockquote>" + renderInline(line.replace(/^\s*>\s?/,"")) + "</blockquote>"; i++; continue;
+    }
+    if(/^(-{3,}|\*{3,})$/.test(line.trim())){ html += "<hr>"; i++; continue; }
+    let para = line; i++;
+    while(i<lines.length && lines[i].trim() && !/^(#{1,6})\s/.test(lines[i]) && lines[i].trim()!=="$$"){
+      para += lines[i]; i++;
+    }
+    html += "<p>" + renderInline(para) + "</p>";
+  }
+  return html || '<p style="color:var(--muted);text-indent:0">暂无内容，在编辑区写下第一行吧。</p>';
+}
+function renderPreview(){
+  const pv = $("mdPreview");
+  if(pv) pv.innerHTML = renderMarkdown($("draftEditor").value);
+}
+function exportPdf(){
+  const title = currentProject ? currentProject.title : "论文草稿";
+  const win = window.open("", "_blank");
+  if(!win){ toast("浏览器拦截了新窗口，请允许弹窗后重试"); return; }
+  win.document.write(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<title>${escapeHtml(title)}</title>
+<style>
+@page{size:A4;margin:2.2cm 2cm}
+body{font-family:"Songti SC","SimSun",serif;font-size:12pt;line-height:1.9;color:#111}
+h1{font-size:18pt;text-align:center;margin:18pt 0 14pt}
+h2{font-size:15pt;margin:16pt 0 10pt}
+h3{font-size:13pt;margin:14pt 0 8pt}
+p{text-indent:2em;margin:0 0 8pt;text-align:justify}
+table{border-collapse:collapse;margin:10pt auto}
+th,td{border:1px solid #666;padding:5pt 12pt;text-align:center;font-size:11pt}
+img{max-width:100%;display:block;margin:10pt auto}
+.math-inline{font-family:"Times New Roman",serif;font-style:italic}
+.math-block{font-family:"Times New Roman",serif;text-align:center;margin:10pt 0;font-size:13pt}
+pre{background:#f5f5f5;padding:10pt;overflow:auto}
+.doc-title{text-align:center;font-size:20pt;font-weight:700;margin:30pt 0 8pt}
+.doc-sub{text-align:center;color:#555;margin-bottom:26pt}
+</style></head><body>
+<div class="doc-title">${escapeHtml(title)}</div>
+<div class="doc-sub">${currentProject ? escapeHtml(currentProject.topic) + " · " + escapeHtml(currentProject.direction||"") : ""}</div>
+${renderMarkdown($("draftEditor").value)}
+<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
+</body></html>`);
+  win.document.close();
+  toast("已打开打印预览，选择「另存为 PDF」即可导出");
+}
+</script>
+</body>
+</html>
